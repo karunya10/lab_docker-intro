@@ -1,0 +1,35 @@
+# docker-compose.yml
+version: "3.8"
+
+services:
+  # Backend Service (Express.js)
+  server:
+    build: ./server
+    ports:
+      - "3006:81"
+    environment:
+      - MONGO_URI=mongodb://database:27017/mydatabase
+    volumes:
+      - ./server:/app # Mounts local 'server' folder into container's '/app'
+      - /app/node_modules # Anonymous volume to prevent local node_modules from overwriting container's
+    depends_on:
+      - database
+
+  # Frontend Service (React)
+  client:
+    build: ./client
+    ports:
+      - "3000:80" # Map host port 3000 to container port 80 (Nginx)
+    volumes:
+      - ./client/src:/app/src # Mounts only the 'src' folder for hot-reloading
+
+  # Database Service (MongoDB)
+  database:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db # Named volume to persist database data
+
+volumes:
+  mongo-data:
